@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a1634">
+  <title>Ujian · CBT Informatika</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/exam.css">
+</head>
+<body class="page-exam">
+  <noscript><p class="alert alert-error" style="margin:24px">Aktifkan JavaScript untuk mengikuti ujian.</p></noscript>
+
+  <!-- Memuat -->
+  <div id="loading" class="screen-center">
+    <div class="loading-card">
+      <div class="spinner big"></div>
+      <h2 id="loadingTitle">Menyiapkan ujian…</h2>
+      <p id="loadingText" class="hint"></p>
+    </div>
+  </div>
+
+  <!-- Konfirmasi sebelum mulai -->
+  <main id="gate" class="gate" hidden>
+    <section class="gate-card card" aria-labelledby="gateTitle">
+      <div class="gate-head">
+        <img src="assets/images/logo.svg" class="brand-mark" alt="" width="44" height="44">
+        <div>
+          <h1 id="gateTitle">Konfirmasi Mulai Ujian</h1>
+          <p>Informatika · Bab IV: Jejak Bermedia Digital</p>
+        </div>
+      </div>
+
+      <div class="gate-identity">
+        <div class="avatar" id="gateInitials" aria-hidden="true">–</div>
+        <div class="grow">
+          <div class="gate-name" id="gateName">—</div>
+          <div class="gate-meta" id="gateMeta">—</div>
+        </div>
+        <span class="badge" id="gateJenis">UTAMA</span>
+      </div>
+
+      <div class="gate-facts">
+        <div><i data-lucide="list-checks"></i><b>40 soal</b><span>pilihan ganda A–D</span></div>
+        <div><i data-lucide="timer"></i><b id="gateDuration">80 menit</b><span id="gateDurationLabel">durasi pengerjaan</span></div>
+        <div><i data-lucide="layers"></i><b>4 halaman</b><span>10 soal per halaman</span></div>
+      </div>
+
+      <ul class="gate-rules">
+        <li><span>Saat tombol di bawah ditekan, layar berubah ke <b>mode fullscreen</b> lalu sesi ujian dibuat.</span></li>
+        <li><span>Waktu dihitung oleh server, <b>tidak dapat dijeda</b>, dan tidak bertambah bila halaman dimuat ulang.</span></li>
+        <li><span>Berpindah tab/aplikasi atau keluar fullscreen tercatat sebagai <b>peringatan</b> (maks. <span id="gateMaxWarn">10</span>).</span></li>
+        <li><span>Jawaban tersimpan otomatis di perangkat ini dan dinilai oleh server saat dikumpulkan.</span></li>
+      </ul>
+
+      <label class="check">
+        <input type="checkbox" id="gateAgree">
+        <span>Saya adalah <b id="gateAgreeName">—</b> dan akan mengerjakan ujian dengan jujur.</span>
+      </label>
+
+      <div id="gateError" class="alert alert-error" role="alert" hidden></div>
+
+      <div class="gate-actions">
+        <a href="index.html" class="btn btn-ghost" id="gateBack"><i data-lucide="arrow-left"></i> Bukan saya / kembali</a>
+        <button type="button" id="gateStart" class="btn btn-primary btn-lg" disabled>
+          <i data-lucide="maximize"></i> <span id="gateStartLabel">MULAI SEKARANG</span>
+        </button>
+      </div>
+      <p class="hint gate-foot">Guru pengawas akan mencocokkan nama di layar dengan peserta. Fullscreen bukan kunci perangkat — kejujuran tetap utama.</p>
+    </section>
+  </main>
+
+  <!-- Terblokir / galat -->
+  <div id="blocked" class="screen-center" hidden>
+    <div class="card blocked-card" role="alert">
+      <div class="blocked-icon"><i data-lucide="shield-x"></i></div>
+      <h2 id="blockedTitle">Tidak dapat melanjutkan</h2>
+      <p id="blockedText"></p>
+      <div class="blocked-actions">
+        <a href="index.html" class="btn btn-primary"><i data-lucide="house"></i> Kembali ke halaman awal</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Halaman ujian -->
+  <div id="exam" class="exam" hidden>
+    <header class="exam-top">
+      <div class="exam-bar">
+        <img src="assets/images/logo.svg" class="brand-mark" alt="" width="36" height="36">
+        <div class="exam-title"><b>CBT Informatika</b><span>Bab IV · Jejak Bermedia Digital</span></div>
+        <div class="exam-student">
+          <div class="avatar" id="topInitials" aria-hidden="true">–</div>
+          <div class="who"><b id="topName">—</b><span id="topMeta">—</span></div>
+        </div>
+        <span class="net" id="netStatus" title="Status koneksi"><i data-lucide="wifi"></i><span>Online</span></span>
+        <div class="timer" id="timer" data-level="normal" role="timer" aria-live="off" aria-label="Sisa waktu">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle class="track" cx="20" cy="20" r="16" fill="none" stroke-width="4"></circle>
+            <circle class="bar" id="timerRing" cx="20" cy="20" r="16" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.53" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="timer-text"><b id="timerText">80:00</b><span>Sisa waktu</span></div>
+        </div>
+      </div>
+      <nav class="section-tabs" id="sectionTabs" aria-label="Navigasi subbab"></nav>
+      <div class="progress-line" aria-hidden="true"><span id="progressBar"></span></div>
+    </header>
+
+    <div class="exam-body">
+      <main class="exam-main">
+        <div class="page-head">
+          <div>
+            <span class="page-kicker" id="pageKicker">Halaman 1 dari 4</span>
+            <h1 id="pageTitle">A. Jejak Digital</h1>
+            <p id="pageRange">Soal 1–10</p>
+          </div>
+          <span class="badge" id="pageStat">0/10 terjawab</span>
+        </div>
+        <div id="questions" class="questions"></div>
+        <div class="page-nav">
+          <button type="button" id="prevBtn" class="btn"><i data-lucide="chevron-left"></i> Sebelumnya</button>
+          <div class="page-dots" id="pageDots" aria-hidden="true"></div>
+          <button type="button" id="nextBtn" class="btn btn-primary">Berikutnya <i data-lucide="chevron-right"></i></button>
+          <button type="button" id="finishBtn" class="btn btn-success" hidden><i data-lucide="send"></i> Kumpulkan Ujian</button>
+        </div>
+      </main>
+
+      <aside class="exam-side" id="examSide" aria-label="Navigasi soal">
+        <div class="side-card">
+          <h3><i data-lucide="grid-3x3"></i> Navigasi Soal</h3>
+          <div class="counts">
+            <div><b id="cntAnswered">0</b><span>Terjawab</span></div>
+            <div><b id="cntEmpty">40</b><span>Belum</span></div>
+            <div><b id="cntFlag">0</b><span>Ragu-ragu</span></div>
+          </div>
+          <div class="q-grid" id="qGrid"></div>
+          <div class="legend"><span><i class="l-ans"></i>Terjawab</span><span><i class="l-flag"></i>Ragu-ragu</span><span><i></i>Belum</span></div>
+          <button type="button" id="submitBtn" class="btn btn-primary btn-block"><i data-lucide="send"></i> Kumpulkan Ujian</button>
+          <p class="save-hint" id="saveHint"><i data-lucide="hard-drive"></i><span>Jawaban tersimpan otomatis di perangkat ini.</span></p>
+        </div>
+        <div class="side-card side-warn" id="sideWarn" data-level="0">
+          <div class="ico"><i data-lucide="shield-alert"></i></div>
+          <div><b><span id="sideWarnCount">0</span>/<span id="sideWarnMax">10</span></b><div class="hint">Peringatan tercatat</div></div>
+        </div>
+      </aside>
+      <div class="side-scrim" id="sideScrim"></div>
+    </div>
+    <button type="button" class="side-toggle" id="sideToggle"><i data-lucide="grid-3x3"></i> <span id="sideToggleText">0/40</span></button>
+  </div>
+
+  <!-- Overlay peringatan -->
+  <div id="warnOverlay" class="warn-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="warnTitle" aria-describedby="warnText">
+    <div class="warn-card" id="warnCard" data-level="1">
+      <div class="warn-icon"><i data-lucide="shield-alert"></i></div>
+      <h2 id="warnTitle">PERINGATAN</h2>
+      <div class="warn-count" aria-label="Jumlah peringatan"><span id="warnCount">1</span><span class="sep">/</span><span id="warnMax">10</span></div>
+      <p class="warn-text" id="warnText"></p>
+      <p class="warn-note" id="warnNote"></p>
+      <div class="warn-actions">
+        <button type="button" id="warnFs" class="btn btn-lg btn-dark"><i data-lucide="maximize"></i> KEMBALI KE FULLSCREEN</button>
+        <button type="button" id="warnOk" class="btn btn-lg btn-light"><i data-lucide="check"></i> SAYA MENGERTI</button>
+      </div>
+    </div>
+  </div>
+  <div id="fsBanner" class="fs-banner" hidden>
+    <i data-lucide="minimize"></i><span>Kamu tidak berada dalam mode fullscreen.</span>
+    <button type="button" id="fsBannerBtn" class="btn btn-sm btn-light">Kembali ke fullscreen</button>
+  </div>
+
+  <!-- Overlay pengiriman -->
+  <div id="submitOverlay" class="submit-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+    <div class="submit-card">
+      <div class="spinner big" id="submitSpinner"></div>
+      <div class="submit-icon" id="submitIcon" hidden><i data-lucide="wifi-off"></i></div>
+      <h2 id="submitTitle">Mengirim jawaban…</h2>
+      <p id="submitText">Jangan menutup halaman ini.</p>
+      <div class="submit-actions" id="submitActions" hidden>
+        <button type="button" id="submitRetry" class="btn btn-primary"><i data-lucide="refresh-cw"></i> Coba kirim sekarang</button>
+      </div>
+      <p class="hint">Jawabanmu tetap tersimpan di perangkat ini sampai server mengonfirmasi penyimpanan.</p>
+    </div>
+  </div>
+
+  <script type="module" src="js/exam.js"></script>
+</body>
+</html>

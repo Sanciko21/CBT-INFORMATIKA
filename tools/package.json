@@ -1,0 +1,15 @@
+{
+  "name": "cbt-informatika-tools",
+  "private": true,
+  "description": "Alat pengembangan & pengujian lokal. Tidak di-deploy ke Vercel.",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node --test ../tests/backend.test.mjs",
+    "e2e": "node e2e.mjs",
+    "load-test": "node load-test.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.16.0"
+  }
+}

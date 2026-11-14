@@ -1,0 +1,11 @@
+# Hanya file frontend yang di-deploy ke Vercel.
+apps-script/
+tools/
+tests/
+.dev-data/
+node_modules/
+README.md
+*.csv
+*.xlsx
+*.pdf
+.clasp.json

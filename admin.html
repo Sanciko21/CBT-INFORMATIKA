@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a1634">
+  <title>Dashboard Guru · CBT Informatika</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="page-admin">
+  <!-- Login -->
+  <main id="loginView" class="login-view" hidden>
+    <form class="login-card" id="loginForm" novalidate>
+      <div class="login-brand">
+        <img src="assets/images/logo.svg" class="brand-mark" alt="" width="48" height="48">
+        <div><b>DIGITAL ASSESSMENT</b><span>Dashboard Guru / Admin</span></div>
+      </div>
+      <h1>Masuk</h1>
+      <p class="hint" id="loginHint">Gunakan akun yang dibuat melalui menu <b>CBT Informatika › Atur Password Admin</b> di Google Spreadsheet.</p>
+      <div class="field">
+        <label for="loginUser">Nama pengguna</label>
+        <input id="loginUser" class="input" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <div class="pw-wrap">
+          <input id="loginPass" class="input" type="password" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" aria-controls="loginPass" aria-pressed="false" aria-label="Tampilkan password" title="Tampilkan password"><i data-lucide="eye"></i></button>
+        </div>
+      </div>
+      <div id="loginError" class="alert alert-error" role="alert" hidden></div>
+      <button type="submit" id="loginBtn" class="btn btn-primary btn-lg btn-block"><i data-lucide="log-in"></i> Masuk</button>
+      <a href="index.html" class="hint back-link"><i data-lucide="arrow-left"></i> Kembali ke halaman siswa</a>
+    </form>
+  </main>
+
+  <!-- Aplikasi -->
+  <div id="appView" class="admin" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard">
+        <img src="assets/images/logo.svg" class="brand-mark" alt="" width="38" height="38">
+        <span class="brand-text"><span class="brand-name">DIGITAL ASSESSMENT</span><span class="brand-sub">Dashboard Guru</span></span>
+      </a>
+      <nav class="side-nav" aria-label="Menu admin">
+        <a href="#dashboard" data-view="dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+        <a href="#hasil" data-view="hasil"><i data-lucide="table-2"></i> Hasil Ujian</a>
+        <a href="#pantau" data-view="pantau"><i data-lucide="radar"></i> Pemantauan <span class="nav-count" id="navActive" hidden>0</span></a>
+        <span class="nav-sep">Pelaksanaan</span>
+        <a href="#jadwal" data-view="jadwal"><i data-lucide="calendar-days"></i> Jadwal Ujian</a>
+        <a href="#susulan" data-view="susulan"><i data-lucide="calendar-plus"></i> Ujian Susulan</a>
+        <a href="#kunci" data-view="kunci"><i data-lucide="key-round"></i> Kunci Jawaban <span class="nav-count warn" id="navKey" hidden>!</span></a>
+        <span class="nav-sep">Sistem</span>
+        <a href="#pengaturan" data-view="pengaturan"><i data-lucide="settings"></i> Pengaturan</a>
+        <a href="#log" data-view="log"><i data-lucide="scroll-text"></i> Log Aktivitas</a>
+      </nav>
+      <div class="side-user">
+        <div class="avatar sm" id="userInitials">G</div>
+        <div class="grow"><b id="userName">guru</b><span id="userExp">—</span></div>
+        <button type="button" class="icon-btn" id="logoutBtn" title="Keluar" aria-label="Keluar"><i data-lucide="log-out"></i></button>
+      </div>
+    </aside>
+    <div class="side-backdrop" id="sideBackdrop"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Buka menu"><i data-lucide="menu"></i></button>
+        <div class="topbar-title"><h1 id="viewTitle">Dashboard</h1><p id="viewSub">Ringkasan pelaksanaan ujian</p></div>
+        <div class="topbar-actions">
+          <span class="hint" id="updatedAt"></span>
+          <button type="button" class="btn btn-sm" id="refreshBtn"><i data-lucide="refresh-cw"></i> <span>Muat ulang</span></button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- DASHBOARD -->
+        <section class="view" data-view="dashboard">
+          <div id="dashAlerts" class="stack"></div>
+          <div class="kpis" id="kpis"></div>
+          <div class="grid-2">
+            <div class="panel"><div class="panel-head"><h2>Rata-rata nilai per kelas</h2></div><div class="chart-box"><canvas id="chartAvg"></canvas></div></div>
+            <div class="panel"><div class="panel-head"><h2>Progres pengerjaan per kelas</h2></div><div class="chart-box"><canvas id="chartProgress"></canvas></div></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel"><div class="panel-head"><h2>Sebaran nilai</h2></div><div class="chart-box"><canvas id="chartDist"></canvas></div></div>
+            <div class="panel"><div class="panel-head"><h2>Rekap per kelas</h2></div><div class="table-wrap flat"><table class="table compact" id="classTable"></table></div></div>
+          </div>
+        </section>
+
+        <!-- HASIL -->
+        <section class="view" data-view="hasil" hidden>
+          <div class="panel">
+            <div class="toolbar">
+              <div class="field inline"><label for="fKelas">Kelas</label><select id="fKelas" class="select sm"></select></div>
+              <div class="field inline"><label for="fStatus">Status</label>
+                <select id="fStatus" class="select sm">
+                  <option value="">Semua status</option>
+                  <option value="SELESAI_ALL">Sudah ujian</option>
+                  <option value="BELUM_UJIAN">Belum ujian</option>
+                  <option value="SEDANG_UJIAN">Sedang ujian</option>
+                  <option value="TIDAK_MENGUMPULKAN">Tidak mengumpulkan</option>
+                  <option value="PERLU_PEMERIKSAAN">Perlu pemeriksaan</option>
+                  <option value="SUSULAN">Ujian susulan</option>
+                </select>
+              </div>
+              <div class="field inline grow"><label for="fSearch">Cari nama</label>
+                <div class="search"><i data-lucide="search"></i><input id="fSearch" class="input sm" placeholder="Ketik nama siswa…" autocomplete="off"></div>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-sm" id="exportCsv"><i data-lucide="file-text"></i> CSV</button>
+                <button type="button" class="btn btn-sm btn-success" id="exportXlsx"><i data-lucide="file-spreadsheet"></i> Excel</button>
+              </div>
+            </div>
+            <div class="table-wrap flat">
+              <table class="table results" id="resultsTable">
+                <thead><tr>
+                  <th data-sort="idx">No.</th>
+                  <th data-sort="noAbsen">Absen</th>
+                  <th data-sort="nama">Nama</th>
+                  <th data-sort="kelas">Kelas</th>
+                  <th data-sort="status">Status ujian</th>
+                  <th data-sort="nilai" class="num">Nilai</th>
+                  <th data-sort="benar" class="num">Benar</th>
+                  <th data-sort="salah" class="num">Salah</th>
+                  <th data-sort="kosong" class="num">Tidak dijawab</th>
+                  <th data-sort="durasi">Durasi</th>
+                  <th data-sort="violations" class="num">Peringatan</th>
+                  <th data-sort="pengawasan">Pengawasan</th>
+                  <th data-sort="jenis">Jenis</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pager">
+              <span class="hint" id="pagerInfo"></span>
+              <div class="pager-ctrl">
+                <select id="pageSize" class="select sm" aria-label="Baris per halaman">
+                  <option value="25">25 / halaman</option><option value="50" selected>50 / halaman</option><option value="100">100 / halaman</option><option value="1000">Semua</option>
+                </select>
+                <button type="button" class="btn btn-sm" id="pgPrev" aria-label="Sebelumnya"><i data-lucide="chevron-left"></i></button>
+                <span id="pgNum" class="hint">1/1</span>
+                <button type="button" class="btn btn-sm" id="pgNext" aria-label="Berikutnya"><i data-lucide="chevron-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PEMANTAUAN -->
+        <section class="view" data-view="pantau" hidden>
+          <div class="alert alert-info">
+            <i data-lucide="user-search"></i>
+            <div><strong>Prosedur pengawasan identitas</strong>
+              Pilihan nama di halaman siswa bukan autentikasi yang kuat. Cocokkan nama &amp; nomor absen di layar setiap siswa dengan daftar di bawah.
+              Jika siswa salah memilih nama, gunakan <b>Batalkan sesi</b> lalu minta siswa memilih nama yang benar. Jika siswa pindah perangkat, gunakan <b>Buka kunci perangkat</b>.</div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Sedang mengerjakan <span class="badge" id="activeCount">0</span></h2>
+              <label class="switch"><input type="checkbox" id="autoRefresh" checked><span></span> Perbarui otomatis (30 detik)</label>
+            </div>
+            <div class="table-wrap flat"><table class="table compact" id="activeTable"></table></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel"><div class="panel-head"><h2>Baru selesai (90 menit terakhir)</h2></div><div class="table-wrap flat"><table class="table compact" id="recentTable"></table></div></div>
+            <div class="panel"><div class="panel-head"><h2>Waktu habis tanpa pengumpulan</h2></div><p class="hint pad">Siswa ini perlu izin susulan agar dapat mengulang dari awal, atau membuka kembali perangkat yang sama agar jawaban tersimpan dikirim otomatis.</p><div class="table-wrap flat"><table class="table compact" id="staleTable"></table></div></div>
+          </div>
+        </section>
+
+        <!-- JADWAL -->
+        <section class="view" data-view="jadwal" hidden>
+          <div class="panel global-status" id="globalStatus"></div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>Jadwal utama per kelas</h2><p class="hint">TERJADWAL = otomatis terbuka pada tanggal & jam yang diatur. BUKA = terbuka sekarang. TUTUP = tertutup. Jam selesai adalah batas akhir siswa <b>memulai</b>; setiap peserta tetap mendapat durasi penuh.</p></div>
+              <button type="button" class="btn btn-primary" id="saveSchedule"><i data-lucide="save"></i> Simpan jadwal</button>
+            </div>
+            <div class="table-wrap flat"><table class="table compact schedule-table" id="scheduleTable"></table></div>
+          </div>
+        </section>
+
+        <!-- SUSULAN -->
+        <section class="view" data-view="susulan" hidden>
+          <div class="grid-2 wide-left">
+            <form class="panel form-panel" id="permitForm" novalidate>
+              <div class="panel-head"><h2>Beri izin ujian</h2></div>
+              <div class="seg" role="radiogroup" aria-label="Jenis izin">
+                <label><input type="radio" name="pJenis" value="SUSULAN" checked><span><b>Susulan</b><small>Untuk siswa yang belum ujian</small></span></label>
+                <label><input type="radio" name="pJenis" value="PENGULANGAN"><span><b>Pengulangan</b><small>Untuk siswa yang sudah punya nilai</small></span></label>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="pKelas">Kelas</label><select id="pKelas" class="select"></select></div>
+                <div class="field"><label for="pTarget">Sasaran</label>
+                  <select id="pTarget" class="select"><option value="students">Siswa tertentu</option><option value="class">Seluruh kelas</option></select></div>
+              </div>
+              <div class="field" id="pStudentsWrap">
+                <label>Pilih siswa <span class="hint" id="pPicked">(0 dipilih)</span></label>
+                <div class="pick-list" id="pStudents"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="pMulai">Akses mulai</label><input id="pMulai" type="datetime-local" class="input"></div>
+                <div class="field"><label for="pBatas">Batas akses</label><input id="pBatas" type="datetime-local" class="input"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="pDurasi">Durasi (menit)</label><input id="pDurasi" type="number" min="5" max="300" class="input" placeholder="Bawaan: 80"></div>
+                <div class="field"><label for="pAlasan">Alasan <span class="hint" id="pAlasanHint">(opsional)</span></label><input id="pAlasan" class="input" maxlength="300" placeholder="mis. Sakit saat jadwal utama"></div>
+              </div>
+              <div id="permitMsg"></div>
+              <button type="submit" class="btn btn-primary btn-block" id="permitBtn"><i data-lucide="badge-plus"></i> Berikan izin</button>
+            </form>
+            <div class="panel">
+              <div class="panel-head"><h2>Daftar izin</h2>
+                <select id="permitFilter" class="select sm"><option value="">Semua</option><option value="AKTIF">Aktif</option><option value="AKAN_DATANG">Akan datang</option><option value="DIGUNAKAN">Digunakan</option><option value="KEDALUWARSA">Kedaluwarsa</option><option value="DICABUT">Dicabut</option></select>
+              </div>
+              <div class="table-wrap flat"><table class="table compact" id="permitTable"></table></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KUNCI -->
+        <section class="view" data-view="kunci" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>Kunci jawaban <span class="badge" id="keyCount">0/40</span></h2><p class="hint" id="keyMeta">Kunci hanya tersimpan di server (sheet KONFIGURASI) dan tidak pernah dikirim ke perangkat siswa.</p></div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-sm" id="keyPasteBtn"><i data-lucide="clipboard-paste"></i> Isi cepat</button>
+                <button type="button" class="btn btn-primary" id="saveKey"><i data-lucide="save"></i> Simpan kunci</button>
+              </div>
+            </div>
+            <div id="keyAlert"></div>
+            <div class="key-grid" id="keyGrid"></div>
+          </div>
+        </section>
+
+        <!-- PENGATURAN -->
+        <section class="view" data-view="pengaturan" hidden>
+          <div class="grid-2 wide-left">
+            <form class="panel form-panel" id="settingsForm" novalidate>
+              <div class="panel-head"><h2>Pengaturan ujian</h2></div>
+              <div class="form-row">
+                <div class="field"><label for="sStatus">Status ujian</label>
+                  <select id="sStatus" class="select"><option value="AKTIF">AKTIF — siswa dapat masuk sesuai jadwal/izin</option><option value="NONAKTIF">NONAKTIF — tutup semua akses baru</option></select></div>
+                <div class="field"><label for="sDurasi">Durasi (menit)</label><input id="sDurasi" type="number" min="5" max="300" class="input"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="sGrace">Masa tenggang pengiriman (menit)</label><input id="sGrace" type="number" min="0" max="120" class="input"><span class="hint">Toleransi jaringan setelah waktu habis.</span></div>
+                <div class="field"><label for="sMax">Batas peringatan</label><input id="sMax" type="number" min="1" max="100" class="input"></div>
+              </div>
+              <h3 class="sub">Pemantauan anti-cheat</h3>
+              <label class="switch-row"><span><b>Deteksi perpindahan tab</b><small>Catat saat siswa meninggalkan halaman ujian.</small></span><span class="switch"><input type="checkbox" id="sTab"><span></span></span></label>
+              <label class="switch-row"><span><b>Deteksi fullscreen</b><small>Wajib fullscreen untuk mulai; catat saat keluar.</small></span><span class="switch"><input type="checkbox" id="sFs"><span></span></span></label>
+              <label class="switch-row"><span><b>Suara peringatan</b><small>Bunyi saat peringatan muncul.</small></span><span class="switch"><input type="checkbox" id="sSound"><span></span></span></label>
+              <label class="switch-row"><span><b>Tampilkan nilai ke siswa</b><small>Bila dimatikan, siswa hanya melihat konfirmasi pengumpulan.</small></span><span class="switch"><input type="checkbox" id="sShow"><span></span></span></label>
+              <div class="field"><label for="sPolicy">Kebijakan saat batas peringatan tercapai</label>
+                <select id="sPolicy" class="select">
+                  <option value="TANDAI_PEMERIKSAAN">Tandai untuk pemeriksaan guru — ujian tetap berlanjut (disarankan)</option>
+                  <option value="TANDAI_DAN_KUMPULKAN">Tandai dan kumpulkan otomatis</option>
+                </select>
+              </div>
+              <div id="policyWarn" class="alert alert-warn" hidden><i data-lucide="triangle-alert"></i><div>Pengumpulan otomatis dapat merugikan siswa yang mengalami gangguan teknis (mis. notifikasi sistem yang mengambil fokus). Gunakan dengan hati-hati.</div></div>
+              <div id="settingsMsg"></div>
+              <button type="submit" class="btn btn-primary btn-block" id="saveSettings"><i data-lucide="save"></i> Simpan pengaturan</button>
+            </form>
+            <div class="stack">
+              <form class="panel form-panel" id="pwForm" novalidate>
+                <div class="panel-head"><h2>Ganti password</h2></div>
+                <div class="field"><label for="pwOld">Password lama</label><div class="pw-wrap"><input id="pwOld" type="password" class="input" autocomplete="current-password"><button type="button" class="pw-toggle" aria-controls="pwOld" aria-pressed="false" aria-label="Tampilkan password" title="Tampilkan password"><i data-lucide="eye"></i></button></div></div>
+                <div class="field"><label for="pwNew">Password baru</label><div class="pw-wrap"><input id="pwNew" type="password" class="input" autocomplete="new-password"><button type="button" class="pw-toggle" aria-controls="pwNew" aria-pressed="false" aria-label="Tampilkan password" title="Tampilkan password"><i data-lucide="eye"></i></button></div><span class="hint">Minimal 8 karakter, berisi huruf dan angka.</span></div>
+                <div class="field"><label for="pwNew2">Ulangi password baru</label><div class="pw-wrap"><input id="pwNew2" type="password" class="input" autocomplete="new-password"><button type="button" class="pw-toggle" aria-controls="pwNew2" aria-pressed="false" aria-label="Tampilkan password" title="Tampilkan password"><i data-lucide="eye"></i></button></div></div>
+                <div id="pwMsg"></div>
+                <button type="submit" class="btn btn-dark btn-block" id="pwBtn"><i data-lucide="key-round"></i> Ganti password</button>
+              </form>
+              <div class="panel form-panel">
+                <div class="panel-head"><h2>Sistem</h2></div>
+                <dl class="sys-info" id="sysInfo"></dl>
+                <button type="button" class="btn btn-block" id="clearCache"><i data-lucide="eraser"></i> Bersihkan cache server</button>
+                <p class="hint">Gunakan setelah mengedit DATA_SISWA langsung di spreadsheet bila daftar nama belum berubah.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LOG -->
+        <section class="view" data-view="log" hidden>
+          <div class="panel">
+            <div class="panel-head"><h2>Log aktivitas admin</h2><span class="hint">300 aktivitas terakhir</span></div>
+            <div class="table-wrap flat"><table class="table compact" id="logTable"></table></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="bootView" class="screen-center"><div class="spinner big"></div></div>
+
+  <script src="assets/vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

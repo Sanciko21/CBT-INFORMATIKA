@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a1634">
+  <title>Hasil Ujian · CBT Informatika</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/result.css">
+</head>
+<body class="page-result">
+  <main class="result-wrap">
+    <section class="result-card" id="resultCard" hidden aria-labelledby="resTitle">
+      <div class="result-hero">
+        <div class="success-badge"><i data-lucide="circle-check-big"></i></div>
+        <h1 id="resTitle">UJIAN BERHASIL DIKUMPULKAN</h1>
+        <p>Informatika · Bab IV: Jejak Bermedia Digital</p>
+      </div>
+
+      <div class="result-body">
+        <div class="identity-strip">
+          <div class="avatar" id="rInitials" aria-hidden="true">–</div>
+          <div class="grow">
+            <div class="r-name" id="rNama">—</div>
+            <div class="r-meta" id="rMeta">—</div>
+          </div>
+          <span class="badge" id="rJenis">UTAMA</span>
+        </div>
+
+        <div class="score-block" id="scoreBlock">
+          <div class="score-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#7c5cff"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="52" class="ring-track"/>
+              <circle cx="60" cy="60" r="52" class="ring-bar" id="scoreRing"/>
+            </svg>
+            <div class="score-value"><b id="scoreValue">0</b><span>NILAI</span></div>
+          </div>
+          <div class="score-stats">
+            <div class="s ok"><i data-lucide="circle-check"></i><b id="sBenar">0</b><span>Benar</span></div>
+            <div class="s no"><i data-lucide="circle-x"></i><b id="sSalah">0</b><span>Salah</span></div>
+            <div class="s na"><i data-lucide="circle-dashed"></i><b id="sKosong">0</b><span>Tidak dijawab</span></div>
+          </div>
+        </div>
+        <div class="score-hidden" id="scoreHidden" hidden>
+          <i data-lucide="eye-off"></i>
+          <div><b>Nilai akan diumumkan oleh guru.</b><span>Jawabanmu sudah tersimpan dan dinilai otomatis oleh sistem.</span></div>
+        </div>
+
+        <dl class="facts">
+          <div><dt><i data-lucide="calendar"></i> Tanggal ujian</dt><dd id="rTanggal">—</dd></div>
+          <div><dt><i data-lucide="clock"></i> Waktu pengumpulan</dt><dd id="rWaktu">—</dd></div>
+          <div><dt><i data-lucide="hourglass"></i> Durasi pengerjaan</dt><dd id="rDurasi">—</dd></div>
+          <div><dt><i data-lucide="shield-check"></i> Status</dt><dd id="rStatus">—</dd></div>
+        </dl>
+
+        <div id="rNote"></div>
+
+        <div class="result-actions">
+          <a href="index.html" class="btn btn-dark btn-lg"><i data-lucide="house"></i> Selesai</a>
+        </div>
+        <p class="hint" style="text-align:center">Halaman ini boleh ditutup. Kunci jawaban dan pembahasan tidak ditampilkan.</p>
+      </div>
+    </section>
+
+    <section class="card empty-card" id="emptyCard" hidden>
+      <div class="blocked-icon"><i data-lucide="file-question-mark"></i></div>
+      <h2>Tidak ada hasil untuk ditampilkan</h2>
+      <p>Hasil ujian hanya ditampilkan sekali di perangkat yang digunakan saat mengumpulkan.</p>
+      <a href="index.html" class="btn btn-primary"><i data-lucide="house"></i> Ke halaman awal</a>
+    </section>
+  </main>
+  <script type="module" src="js/result.js"></script>
+</body>
+</html>

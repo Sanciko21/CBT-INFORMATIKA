@@ -1,0 +1,17 @@
+# Data lokal & dependensi alat uji
+.dev-data/
+node_modules/
+tools/node_modules/
+tools/package-lock.json
+
+# Jangan pernah meng-commit data siswa
+*.csv
+*.xlsx
+*.xls
+
+# Konfigurasi clasp (berisi ID skrip)
+.clasp.json
+
+# Tangkapan layar uji e2e
+tools/e2e-shots/
+e2e-shots/

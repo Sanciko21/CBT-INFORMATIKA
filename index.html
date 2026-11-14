@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a1634">
+  <meta name="description" content="Computer Based Test Informatika Kelas VIII — Bab IV: Jejak Bermedia Digital">
+  <title>Digital Assessment · CBT Informatika</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-landing">
+  <header class="navbar">
+    <div class="container">
+      <a class="brand" href="index.html">
+        <img src="assets/images/logo.svg" class="brand-mark" alt="" width="40" height="40">
+        <span class="brand-text"><span class="brand-name">DIGITAL ASSESSMENT</span><span class="brand-sub">CBT Informatika</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#petunjuk" class="hide-sm">Petunjuk</a>
+        <a href="#materi" class="hide-sm">Materi</a>
+        <a href="#jadwal" class="hide-sm">Jadwal</a>
+        <a href="admin.html" class="btn btn-sm btn-glass"><i data-lucide="lock-keyhole"></i> Guru</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span>Ulangan · Bab IV</span>
+        <h1>Jejak <span class="grad">Bermedia Digital</span></h1>
+        <p class="hero-app">DIGITAL ASSESSMENT — CBT INFORMATIKA</p>
+        <p class="hero-desc">Ujian berbasis komputer untuk mata pelajaran Informatika kelas VIII. Pilih kelas dan namamu, pastikan identitas benar, lalu mulai ujian. Nilai dihitung otomatis oleh sistem.</p>
+        <div class="hero-tags">
+          <span class="hero-tag"><i data-lucide="cpu"></i> Informatika</span>
+          <span class="hero-tag"><i data-lucide="graduation-cap"></i> SMP/MTs Kelas VIII</span>
+          <span class="hero-tag"><i data-lucide="book-open"></i> Kurikulum Merdeka</span>
+        </div>
+      </div>
+
+      <div class="stat-cards">
+        <div class="stat-card"><div class="ico"><i data-lucide="list-checks"></i></div><b>40</b><span>Soal pilihan ganda</span></div>
+        <div class="stat-card"><div class="ico"><i data-lucide="timer"></i></div><b id="statDuration">80</b><span>Menit pengerjaan</span></div>
+        <div class="stat-card"><div class="ico"><i data-lucide="layers"></i></div><b>4</b><span>Subbab materi</span></div>
+        <div class="stat-card"><div class="ico"><i data-lucide="sparkles"></i></div><b>Auto</b><span>Nilai otomatis</span></div>
+        <div class="stat-card"><div class="ico"><i data-lucide="monitor-smartphone"></i></div><b>Web</b><span>Tanpa instalasi</span></div>
+      </div>
+
+      <aside class="identity-card" aria-labelledby="idTitle">
+        <div class="identity-head">
+          <div class="ico"><i data-lucide="id-card"></i></div>
+          <div>
+            <h2 id="idTitle">Identitas Peserta</h2>
+            <p>Pilih kelas lalu nama sesuai daftar hadir.</p>
+          </div>
+        </div>
+
+        <div id="localExams" class="local-exams" hidden></div>
+        <div id="globalAlert" hidden></div>
+
+        <form class="identity-form" id="identityForm" novalidate>
+          <div class="field">
+            <label for="kelas">Kelas</label>
+            <select id="kelas" class="select" required disabled>
+              <option value="">Memuat daftar kelas…</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="siswa">Nama siswa</label>
+            <select id="siswa" class="select" required disabled>
+              <option value="">Pilih kelas terlebih dahulu</option>
+            </select>
+          </div>
+          <div class="schedule-line" id="scheduleLine" hidden><i data-lucide="calendar-clock"></i><span></span></div>
+
+          <div class="confirm-card" id="confirmCard" hidden>
+            <div class="confirm-title"><i data-lucide="badge-check"></i> Konfirmasi identitas</div>
+            <dl class="row">
+              <dt>Nama</dt><dd id="cNama">—</dd>
+              <dt>Kelas</dt><dd id="cKelas">—</dd>
+              <dt>No. Absen</dt><dd id="cAbsen">—</dd>
+            </dl>
+          </div>
+          <label class="check" id="agreeWrap" hidden>
+            <input type="checkbox" id="agree">
+            <span>Identitas di atas adalah benar milik saya. Saya memahami bahwa ujian hanya dapat dikerjakan satu kali.</span>
+          </label>
+
+          <div id="formError" class="alert alert-error" role="alert" hidden></div>
+
+          <button type="submit" id="startBtn" class="btn btn-primary btn-lg btn-block" disabled>
+            <i data-lucide="play"></i> MULAI UJIAN
+          </button>
+          <p class="hint" style="text-align:center">Mode fullscreen baru aktif setelah kamu menekan tombol mulai pada layar berikutnya.</p>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <main>
+    <section class="section lift" id="petunjuk">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Sebelum memulai ujian</h2>
+            <p>Berdoalah sebelum mengerjakan soal, lalu perhatikan petunjuk berikut.</p>
+          </div>
+        </div>
+        <div class="rules-grid">
+          <div class="rule"><div class="ico"><i data-lucide="user-check"></i></div><div><h3>Pastikan identitas benar</h3><p>Pilih kelas dan nama milikmu sendiri. Guru pengawas akan mencocokkan nama di layar.</p></div></div>
+          <div class="rule"><div class="ico"><i data-lucide="battery-charging"></i></div><div><h3>Daya perangkat cukup</h3><p>Isi daya Chromebook/laptop atau hubungkan ke charger sebelum ujian dimulai.</p></div></div>
+          <div class="rule"><div class="ico"><i data-lucide="app-window"></i></div><div><h3>Jangan berpindah tab</h3><p>Meninggalkan halaman ujian tercatat sebagai peringatan dan dilaporkan kepada guru.</p></div></div>
+          <div class="rule"><div class="ico"><i data-lucide="maximize"></i></div><div><h3>Tetap di mode fullscreen</h3><p>Jangan menekan Esc atau keluar dari layar penuh selama ujian berlangsung.</p></div></div>
+          <div class="rule"><div class="ico"><i data-lucide="book-open-check"></i></div><div><h3>Baca soal dengan teliti</h3><p>Setiap halaman berisi 10 soal. Pilih satu jawaban yang paling tepat (A, B, C, atau D).</p></div></div>
+          <div class="rule"><div class="ico"><i data-lucide="clipboard-check"></i></div><div><h3>Periksa sebelum mengumpulkan</h3><p>Gunakan ringkasan akhir untuk memastikan tidak ada soal yang terlewat.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="materi" style="padding-top:0">
+      <div class="container">
+        <div class="section-head"><div><h2>Materi ujian</h2><p>Bab IV — Jejak Bermedia Digital, 10 soal untuk setiap subbab.</p></div></div>
+        <div class="material-grid">
+          <div class="material"><span class="badge pg">Hal. 1</span><div class="code">A</div><h3>Jejak Digital</h3><p>Soal nomor 1–10</p></div>
+          <div class="material"><span class="badge pg">Hal. 2</span><div class="code">B</div><h3>Media Sosial</h3><p>Soal nomor 11–20</p></div>
+          <div class="material"><span class="badge pg">Hal. 3</span><div class="code">C</div><h3>Etika Bermedia Digital</h3><p>Soal nomor 21–30</p></div>
+          <div class="material"><span class="badge pg">Hal. 4</span><div class="code">D</div><h3>Cyberbullying</h3><p>Soal nomor 31–40</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="jadwal" style="padding-top:0">
+      <div class="container">
+        <div class="section-head"><div><h2>Jadwal ujian utama</h2><p>Siswa yang berhalangan hadir dapat mengikuti ujian susulan atas izin guru.</p></div></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Kelas</th><th>Hari</th><th>Tanggal</th><th>Waktu</th><th>Status</th></tr></thead>
+            <tbody id="scheduleBody"><tr><td colspan="5" class="hint">Memuat jadwal…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>© <span id="year"></span> Digital Assessment — CBT Informatika · Bab IV: Jejak Bermedia Digital</span>
+      <span>Data identitas hanya berupa kelas, nomor absen, dan nama.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/identity.js"></script>
+</body>
+</html>

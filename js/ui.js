@@ -14,9 +14,11 @@ export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 }
 
-/** Teks soal: escape HTML lalu ubah **tebal** menjadi <strong>. */
+/** Teks soal: escape HTML lalu ubah **tebal** menjadi <strong> dan *miring* menjadi <em>. */
 export function richText(value) {
-  return esc(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return esc(value)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>');
 }
 
 /* ------------------------------------------------------------------ */

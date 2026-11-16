@@ -178,6 +178,21 @@ html:fullscreen, html:-webkit-full-screen { background: #f3f6fc; }
 .q-list li { padding: 2px 0; font-size: 1rem; }
 .q-after { margin-top: 4px; }
 
+/* Bacaan/tabel bersama (mis. Tabel 4.1 untuk soal 13–14) */
+.q-stimulus {
+  background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--blue-500);
+  border-radius: var(--radius-lg); padding: 20px 24px; box-shadow: var(--shadow-xs); scroll-margin-top: 160px;
+  -webkit-user-select: none; user-select: none;
+}
+.q-stim-intro { font-weight: 800; color: var(--ink-900); margin-bottom: 12px; line-height: 1.5; }
+.q-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.q-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; color: var(--ink-900); }
+.q-table caption { caption-side: top; text-align: center; font-weight: 800; color: var(--navy-700); padding: 10px 12px 8px; }
+.q-table th { background: var(--navy-800); color: #fff; text-align: left; font-weight: 700; padding: 9px 14px; }
+.q-table td { padding: 8px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.q-table tbody tr:nth-child(even) td { background: var(--soft); }
+.q-table th:first-child, .q-table td:first-child { width: 1%; white-space: nowrap; text-align: center; }
+
 .q-options { border: 0; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; min-width: 0; }
 .opt {
   position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 12px 14px;
@@ -335,6 +350,8 @@ html:fullscreen, html:-webkit-full-screen { background: #f3f6fc; }
   .stab { min-width: 150px; }
   .exam-body { padding: 16px 12px 110px; }
   .q-card { padding: 16px; border-radius: var(--radius); scroll-margin-top: 190px; }
+  .q-stimulus { padding: 16px; border-radius: var(--radius); scroll-margin-top: 190px; }
+  .q-table th, .q-table td { padding: 7px 10px; }
   .q-head { flex-wrap: wrap; }
   .q-text { font-size: 1rem; }
   .opt { padding: 10px 12px; gap: 12px; }

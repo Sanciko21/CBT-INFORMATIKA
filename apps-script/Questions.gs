@@ -13,7 +13,11 @@
  *   text    : kalimat soal (atau pengantar bila ada daftar)
  *   list    : (opsional) daftar bernomor di dalam soal
  *   after   : (opsional) kalimat pertanyaan setelah daftar
+ *   stimulus: (opsional) bacaan/tabel bersama yang ditampilkan SEKALI di atas kartu soal ini,
+ *             mis. tabel untuk beberapa soal sekaligus. Bentuk: { intro, table: { caption, head, rows } }
  *   options : pilihan A–D
+ *
+ * Format teks: **tebal**, *miring*.
  */
 
 const SECTIONS = [
@@ -22,6 +26,25 @@ const SECTIONS = [
   { page: 3, code: 'C', title: 'Etika Bermedia Digital', from: 21, to: 30 },
   { page: 4, code: 'D', title: 'Cyberbullying', from: 31, to: 40 },
 ];
+
+/** Tabel 4.1 — dipakai soal nomor 13 dan 14. */
+const TABEL_4_1 = {
+  intro: 'Perhatikan Tabel 4.1 berikut untuk menjawab soal nomor 13 dan 14!',
+  table: {
+    caption: 'Tabel 4.1 Klasifikasi Media Sosial',
+    head: ['No', 'Tipe', 'Contoh'],
+    rows: [
+      ['1.', '*Blog (web blog)*', 'Wordpress, Blogger'],
+      ['2.', '*Forum*', 'Php BB, Stack Overflow'],
+      ['3.', '*Microblog*', 'Wix, Tumblr, Medium'],
+      ['4.', '*Photo sharing*', 'Photobucket, Google Photos, Flickr'],
+      ['5.', '*Video sharing*', 'YouTube, Vidio, TikTok'],
+      ['6.', '*Social network*', 'Facebook, Instagram'],
+      ['7.', '*Social gaming*', 'Farmville, World of Warcraft, Mafia Wars'],
+      ['8.', '*Social bookmarking*', 'Twitter, Pinterest'],
+    ],
+  },
+};
 
 const QUESTION_BANK = [
   /* ---------------- A. JEJAK DIGITAL (1–10) ---------------- */
@@ -151,6 +174,7 @@ const QUESTION_BANK = [
   },
   {
     no: 13,
+    stimulus: TABEL_4_1,
     text: 'Rudi mengalami error saat membuat program. Ia menuliskan pertanyaannya di Stack Overflow, lalu puluhan programmer dari berbagai negara menjawab dan saling menanggapi. Berdasarkan Tabel 4.1, Stack Overflow termasuk tipe media sosial …',
     options: {
       A: 'blog',
@@ -423,6 +447,7 @@ function questionPayload_() {
       const out = { no: q.no, text: q.text, options: q.options };
       if (q.list) out.list = q.list;
       if (q.after) out.after = q.after;
+      if (q.stimulus) out.stimulus = q.stimulus;
       return out;
     }),
   };

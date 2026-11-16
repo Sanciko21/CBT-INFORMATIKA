@@ -22,6 +22,7 @@ function fail_(code, message, retryable, extra) {
 
 let SS_MEMO_ = null;
 const COLS_MEMO_ = {};
+const SHEET_MEMO_ = {};
 
 /**
  * Mengembalikan spreadsheet database. Jika Script Property SPREADSHEET_ID diisi,
@@ -36,10 +37,28 @@ function ss_() {
   return SS_MEMO_;
 }
 
+/** Objek sheet diingat selama satu eksekusi agar tidak berulang kali meminta ke server Google. */
 function sheet_(name) {
+  if (SHEET_MEMO_[name]) return SHEET_MEMO_[name];
   const sh = ss_().getSheetByName(name);
   if (!sh) fail_('NOT_INITIALIZED', 'Sheet ' + name + ' belum tersedia. Jalankan menu "CBT Informatika › Inisialisasi Spreadsheet".');
+  SHEET_MEMO_[name] = sh;
   return sh;
+}
+
+/**
+ * Membaca nilai dari CacheService; bila belum ada, memanggil loader() lalu menyimpannya.
+ * Dipakai untuk data yang jarang berubah (pengaturan, jadwal) di jalur siswa.
+ */
+function cachedJson_(key, seconds, loader) {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get(key);
+  if (hit) {
+    try { return JSON.parse(hit); } catch (e) { /* muat ulang dari sheet */ }
+  }
+  const value = loader();
+  try { cache.put(key, JSON.stringify(value), seconds); } catch (e) { /* abaikan */ }
+  return value;
 }
 
 /** Peta nama kolom → indeks (0-based) untuk sheet tertentu. */
@@ -85,6 +104,11 @@ function findRows_(name, colName, value) {
 function appendRows_(name, rows) {
   if (!rows.length) return;
   const sh = sheet_(name);
+  // Satu baris: appendRow bersifat atomik dan hanya satu kali permintaan ke server Google.
+  if (rows.length === 1) {
+    sh.appendRow(rows[0]);
+    return;
+  }
   const start = sh.getLastRow() + 1;
   const needed = start + rows.length - 1 - sh.getMaxRows();
   if (needed > 0) sh.insertRowsAfter(sh.getMaxRows(), needed + 200);

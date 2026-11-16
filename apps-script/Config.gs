@@ -124,6 +124,8 @@ function defaultScheduleRows_() {
 const CACHE_KEYS = {
   STUDENTS: 'cbt_students_v1',
   BOOTSTRAP: 'cbt_bootstrap_v1',
+  CONFIG: 'cbt_config_v1',
+  SCHEDULE: 'cbt_schedule_v1',
 };
 
 const LIMITS = {
@@ -131,6 +133,8 @@ const LIMITS = {
   LOCK_WAIT_MS: 28000,
   STUDENT_CACHE_SECONDS: 600,
   BOOTSTRAP_CACHE_SECONDS: 60,
+  /** Cache pengaturan & jadwal untuk jalur siswa. Dibersihkan otomatis saat guru mengubahnya. */
+  CONFIG_CACHE_SECONDS: 60,
   ADMIN_SESSION_SECONDS: 6 * 60 * 60,
   LOGIN_MAX_FAILS_PER_USER: 5,
   LOGIN_MAX_FAILS_GLOBAL: 30,

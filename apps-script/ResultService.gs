@@ -18,37 +18,47 @@ function apiSubmitExam_(p) {
   const devHash = deviceHash_(p.deviceToken);
   const reason = SUBMIT_REASONS.indexOf(p.reason) >= 0 ? p.reason : 'MANUAL';
   const clientViolations = clampInt_(p.violations, 0, LIMITS.MAX_VIOLATIONS_RECORDED, 0);
+  const cfg = cachedConfig_();
 
-  return withLock_(function () {
-    const ses = findSession_(sessionId);
-    if (!ses) fail_('INVALID_SESSION', 'Sesi ujian tidak ditemukan. Hubungi guru pengawas.');
-    if (ses.tokenHash && !safeEqual_(ses.tokenHash, devHash)) {
-      fail_('SESSION_TAKEN', 'Sesi ujian ini terdaftar di perangkat lain. Hubungi guru pengawas.');
-    }
-    const student = studentMap_()[ses.studentId] ||
-      { id: ses.studentId, nama: ses.nama, kelas: ses.kelas, noAbsen: ses.noAbsen };
-    const cfg = loadConfig_();
+  // Tahap 1 — di LUAR lock (hanya membaca): validasi, pengiriman ulang, penilaian.
+  const pre = checkSubmittable_(findSession_(sessionId), devHash);
+  const student = studentMap_()[pre.studentId] ||
+    { id: pre.studentId, nama: pre.nama, kelas: pre.kelas, noAbsen: pre.noAbsen };
+  if (pre.status === STATUS.SESI_SELESAI) {
+    // Pengiriman ulang (retry) → kembalikan hasil tersimpan tanpa ikut antre lock.
+    const dup = storedResult_(pre, student, cfg);
+    if (dup) return dup;
+  } else if (pre.status !== STATUS.SESI_AKTIF) {
+    fail_('SESSION_CLOSED', 'Sesi ujian ini telah dibatalkan oleh guru. Hubungi guru pengawas.');
+  }
+  if (pre.status === STATUS.SESI_AKTIF && !cfg.keyComplete) {
+    fail_('KEY_INCOMPLETE', 'Server belum dapat menilai karena kunci jawaban belum lengkap. ' +
+      'Jawabanmu tetap tersimpan di perangkat ini dan akan dikirim ulang otomatis.', true);
+  }
+  const score = scoreAnswers_(answers, cfg.key);
+  // Hasil sah sebelumnya (hanya ada pada pengulangan resmi). Aman dibaca di luar lock: siswa hanya
+  // dapat memiliki satu sesi aktif, dan pengiriman sesi ini sendiri tertangkap oleh cek status di bawah.
+  const previous = pre.status === STATUS.SESI_AKTIF ? validResultsOf_(pre.studentId) : [];
+
+  // Tahap 2 — di DALAM lock, sesingkat mungkin: baca ulang sesi, lalu tulis hasil.
+  // Seluruh pengumpulan antre di lock ini (saat waktu habis, satu kelas mengumpulkan bersamaan),
+  // jadi hanya SATU kali baca ke sheet di sini; pekerjaan lain dilakukan sebelum/sesudah lock.
+  const out = withLock_(function () {
+    const ses = checkSubmittable_(reloadSession_(pre), devHash);
 
     // Pengiriman ulang → kembalikan hasil yang sudah tersimpan.
     if (ses.status === STATUS.SESI_SELESAI) {
-      const existing = findRows_(SHEETS.HASIL, 'ID_SESI', ses.id);
-      if (existing.length) {
-        return resultResponse_(resultFromRow_(existing[0].values, existing[0].row), student, ses, cfg, true);
-      }
+      const dup = storedResult_(ses, student, cfg);
+      if (dup) return dup;
       fail_('SESSION_CLOSED', 'Sesi ujian sudah ditutup. Hubungi guru pengawas.');
     }
     if (ses.status !== STATUS.SESI_AKTIF) {
       fail_('SESSION_CLOSED', 'Sesi ujian ini telah dibatalkan oleh guru. Hubungi guru pengawas.');
     }
-    if (!cfg.keyComplete) {
-      fail_('KEY_INCOMPLETE', 'Server belum dapat menilai karena kunci jawaban belum lengkap. ' +
-        'Jawabanmu tetap tersimpan di perangkat ini dan akan dikirim ulang otomatis.', true);
-    }
 
     const now = Date.now();
     const graceMs = cfg.settings.masaTenggangMenit * 60000;
     const late = now > ses.end + graceMs;
-    const score = scoreAnswers_(answers, cfg.key);
     const violations = Math.max(ses.violations, clientViolations);
     const flagged = late || violations >= cfg.settings.batasPeringatan ||
       ses.pengawasan === STATUS.PENGAWASAN_PERIKSA;
@@ -63,7 +73,7 @@ function apiSubmitExam_(p) {
 
     // Pengulangan resmi: hasil sah sebelumnya ditandai DIGANTIKAN (tetap tersimpan untuk audit).
     const statusCol = cols_(SHEETS.HASIL).STATUS + 1;
-    validResultsOf_(ses.studentId).forEach(function (r) {
+    previous.forEach(function (r) {
       sheet_(SHEETS.HASIL).getRange(r.row, statusCol).setValue(STATUS.HASIL_DIGANTIKAN);
     });
 
@@ -82,10 +92,40 @@ function apiSubmitExam_(p) {
     };
     if (late) fields.CATATAN = safeCell_(appendNote_(ses.catatan, 'Jawaban diterima setelah masa tenggang'));
     updateFields_(SHEETS.SESI, ses.row, fields);
-    CacheService.getScriptCache().remove('cbt_live_' + ses.id);
 
     return resultResponse_(resultFromRow_(row, 0), student, ses, cfg, false);
   });
+
+  // Data pantauan langsung sesi ini tidak diperlukan lagi (di luar lock agar antrean tidak tertahan).
+  try { CacheService.getScriptCache().remove('cbt_live_' + sessionId); } catch (e) { /* abaikan */ }
+  return out;
+}
+
+/**
+ * Membaca ulang sesi langsung dari nomor barisnya: satu kali baca, tanpa pencarian TextFinder.
+ * Bila baris sudah bergeser (mis. data uji dihapus di tengah pengujian), dicari ulang seperti biasa.
+ */
+function reloadSession_(ses) {
+  const width = HEADERS[SHEETS.SESI].length;
+  const v = sheet_(SHEETS.SESI).getRange(ses.row, 1, 1, width).getValues()[0];
+  const fresh = sessionFromRow_(v, ses.row);
+  return fresh.id === ses.id ? fresh : findSession_(ses.id);
+}
+
+/** Sesi harus ada dan milik perangkat ini. Mengembalikan sesi tersebut. */
+function checkSubmittable_(ses, devHash) {
+  if (!ses) fail_('INVALID_SESSION', 'Sesi ujian tidak ditemukan. Hubungi guru pengawas.');
+  if (ses.tokenHash && !safeEqual_(ses.tokenHash, devHash)) {
+    fail_('SESSION_TAKEN', 'Sesi ujian ini terdaftar di perangkat lain. Hubungi guru pengawas.');
+  }
+  return ses;
+}
+
+/** Respons untuk pengiriman ulang: hasil tersimpan milik sesi ini, atau null bila belum ada. */
+function storedResult_(ses, student, cfg) {
+  const existing = findRows_(SHEETS.HASIL, 'ID_SESI', ses.id);
+  if (!existing.length) return null;
+  return resultResponse_(resultFromRow_(existing[0].values, existing[0].row), student, ses, cfg, true);
 }
 
 function resultResponse_(r, student, ses, cfg, duplicate) {

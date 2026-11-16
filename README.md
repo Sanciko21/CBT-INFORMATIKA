@@ -363,7 +363,7 @@ pemilik; lihat [kuota Apps Script](https://developers.google.com/apps-script/gui
 minimal **35 dan 50 pengguna bersamaan** pada **salinan** database:
 
 1. Spreadsheet asli: **File › Buat salinan** (skrip ikut tersalin). Kerjakan langkah berikut di **salinan**.
-2. Di salinan: **CBT Informatika › Uji Beban › Buat data uji (kelas UJI)** → 60 peserta fiktif & jadwal UJI = BUKA.
+2. Di salinan: **CBT Informatika › Uji Beban › Buat data uji (kelas UJI)** → 38 peserta fiktif (satu kelas penuh) & jadwal UJI = BUKA.
 3. Deploy salinan sebagai Web App (langkah 8), login ke dashboard dengan URL tersebut, isi kunci jawaban apa saja.
 4. Jalankan dari komputer mana pun:
 
@@ -404,7 +404,8 @@ minimal **35 dan 50 pengguna bersamaan** pada **salinan** database:
   kapasitas nyata harus dibuktikan dengan uji beban (bagian 17).
 
 **Catatan isi soal (disalin apa adanya dari dokumen sumber, tidak diubah):**
-soal 13 & 14 merujuk "Tabel 4.1" dari buku yang tidak ada di dokumen soal; soal 3 opsi B tertulis
+soal 13 & 14 merujuk "Tabel 4.1" — tabelnya ditambahkan di `Questions.gs` (`TABEL_4_1`) dan tampil sekali di atas
+soal 13; soal 3 opsi B tertulis
 "…dapat sudah disalin…". Bila ingin diperbaiki, ubah `apps-script/Questions.gs` lalu deploy versi baru.
 
 ## 19. Pemecahan masalah

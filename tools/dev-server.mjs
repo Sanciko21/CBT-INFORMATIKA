@@ -44,8 +44,8 @@ if (fresh) {
     console.log('File CSV siswa tidak ditemukan — memakai 385 siswa contoh.');
   }
   if (args.includes('--load-test-data')) {
-    env.run('createLoadTestData_(60)');
-    console.log('Data uji beban dibuat: kelas UJI (60 peserta, jadwal BUKA).');
+    env.run('createLoadTestData_(LOAD_TEST_COUNT)');
+    console.log('Data uji beban dibuat: kelas UJI (38 peserta, jadwal BUKA).');
   }
 }
 

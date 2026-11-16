@@ -84,6 +84,12 @@ function answersWithCorrect(nCorrect, nBlank = 0) {
 describe('Inisialisasi & identitas', () => {
   beforeEach(() => setup());
 
+  test('ping melaporkan kode lengkap (tidak ada file .gs yang tertinggal)', () => {
+    const ping = ok('ping', {});
+    assert.deepEqual(ping.missingFiles, []);
+    assert.equal(ping.status, 'online');
+  });
+
   test('semua sheet dibuat dengan header sesuai spesifikasi', () => {
     const expect = {
       DATA_SISWA: 'ID_SISWA|NO_ABSEN|KELAS|NAMA',
@@ -204,6 +210,9 @@ describe('Sesi ujian', () => {
       assert.ok(!('key' in q) && !('kunci' in q) && !('answer' in q));
     });
     assert.ok(s.exam.questions[1].list && s.exam.questions[1].list.length === 4);
+    // Tabel 4.1 ikut terkirim sekali, menempel di soal 13 (dipakai soal 13 & 14).
+    assert.equal(s.exam.questions[12].stimulus.table.rows.length, 8);
+    assert.ok(!s.exam.questions[13].stimulus);
     assert.equal(s.session.durationMinutes, 80);
     assert.ok(Math.abs(s.session.endTime - s.session.startTime - 80 * 60000) < 1000);
   });
@@ -237,11 +246,52 @@ describe('Sesi ujian', () => {
   });
 
   test('saat lock dipegang proses lain → SERVER_BUSY yang dapat dicoba ulang', () => {
+    const s = startFor('VIII1-002');
     env.run('LockService.getScriptLock().tryLock(1)');
-    const res = env.ctx.doPost({ postData: { contents: JSON.stringify({ action: 'startExam', payload: { studentId: 'VIII1-002', deviceToken: devToken() } }) } });
+    const res = env.ctx.doPost({ postData: { contents: JSON.stringify({ action: 'submitExam', payload: { sessionId: s.session.id, deviceToken: s.token, answers: TEST_KEY } }) } });
     const body = JSON.parse(res.getContent());
     assert.equal(body.code, 'SERVER_BUSY');
     assert.equal(body.retryable, true);
+  });
+
+  test('mulai ujian jadwal utama tidak ikut antre lock', () => {
+    env.run('LockService.getScriptLock().tryLock(1)');
+    const res = env.ctx.doPost({ postData: { contents: JSON.stringify({ action: 'startExam', payload: { studentId: 'VIII1-003', deviceToken: devToken() } }) } });
+    const body = JSON.parse(res.getContent());
+    assert.equal(body.ok, true, body.message);
+    assert.equal(body.data.resumed, false);
+  });
+
+  // Meniru permintaan lain untuk siswa yang sama yang menulis sesi SESAAT sebelum permintaan ini.
+  const injectRivalSession = (rivalToken) => env.run(`(function () {
+    const sh = sheet_(SHEETS.SESI);
+    const orig = sh.appendRow;
+    sh.appendRow = function (r) {
+      sh.appendRow = orig;
+      orig.call(sh, ['SRIVAL', r[1], r[2], new Date(), new Date(Date.now() + 80 * 60000), 'AKTIF', 'UTAMA',
+        0, 'NORMAL', r[9], r[10], '', deviceHash_('${rivalToken}'), '', '']);
+      return orig.call(sh, r);
+    };
+  })()`);
+
+  test('dua permintaan bersamaan dari perangkat berbeda → hanya satu sesi aktif', () => {
+    injectRivalSession(devToken());
+    err('startExam', { studentId: 'VIII1-004', deviceToken: devToken() }, 'SESSION_OTHER_DEVICE');
+    const mine = sheetRows('SESI_UJIAN').filter((r) => r[1] === 'VIII1-004');
+    assert.equal(mine.length, 2);
+    assert.deepEqual(mine.map((r) => r[5]), ['AKTIF', 'DIBATALKAN']);
+    assert.equal(mine[0][0], 'SRIVAL');
+  });
+
+  test('dua permintaan bersamaan dari perangkat yang sama → keduanya memakai sesi yang sama', () => {
+    const t = devToken();
+    injectRivalSession(t);
+    const d = ok('startExam', { studentId: 'VIII1-005', deviceToken: t });
+    assert.equal(d.resumed, true);
+    assert.equal(d.session.id, 'SRIVAL');
+    const active = sheetRows('SESI_UJIAN').filter((r) => r[1] === 'VIII1-005' && r[5] === 'AKTIF');
+    assert.equal(active.length, 1);
+    assert.equal(ok('submitExam', { sessionId: 'SRIVAL', deviceToken: t, answers: TEST_KEY }).score.nilai, 100);
   });
 
   test('sinkronisasi: jumlah pelanggaran tidak pernah berkurang & menandai pemeriksaan di batas', () => {
@@ -318,6 +368,32 @@ describe('Integritas hasil', () => {
     assert.equal(r2.duplicate, true);
     assert.equal(r2.score.nilai, 50, 'hasil kedua harus mengembalikan hasil pertama');
     assert.equal(sheetRows('HASIL_UJIAN').length, 1);
+  });
+
+  test('dua pengiriman bersamaan (keduanya lolos cek awal) → tetap satu hasil', () => {
+    const s = startFor('VIII1-001');
+    const first = { sessionId: s.session.id, deviceToken: s.token, answers: answersWithCorrect(20) };
+    const second = { ...first, answers: answersWithCorrect(40) };
+    // Pengiriman kedua menyelinap tepat sebelum pengiriman pertama masuk lock.
+    env.run(`(function () {
+      const orig = withLock_;
+      let once = true;
+      withLock_ = function (fn) {
+        if (once) { once = false; apiSubmitExam_(${JSON.stringify(first)}); }
+        return orig(fn);
+      };
+    })()`);
+    const r = ok('submitExam', second);
+    assert.equal(r.duplicate, true, 'di dalam lock sesi harus dibaca ulang, bukan memakai data awal');
+    assert.equal(r.score.nilai, 50);
+    assert.equal(sheetRows('HASIL_UJIAN').length, 1);
+  });
+
+  test('baris sesi bergeser → sesi dicari ulang berdasarkan ID', () => {
+    startFor('VIII1-001');
+    const s2 = startFor('VIII1-002');
+    const row = env.run(`reloadSession_({ id: ${JSON.stringify(s2.session.id)}, row: 2 }).row`);
+    assert.equal(row, 3);
   });
 
   test('satu ID_SISWA satu hasil sah: tidak dapat mengulang tanpa izin', () => {
@@ -571,9 +647,34 @@ describe('Admin & keamanan', () => {
     assert.equal(env.rawPost('x'.repeat(200000)).code, 'PAYLOAD_TOO_LARGE');
   });
 
+  test('menu data uji: 1 peserta untuk mencoba sendiri → dapat ujian sampai selesai, lalu terhapus bersih', () => {
+    const alerts = [];
+    const fakeUi = (answer) => ({
+      ButtonSet: { OK_CANCEL: 'OK_CANCEL' },
+      Button: { OK: 'OK', CANCEL: 'CANCEL' },
+      prompt: () => ({ getSelectedButton: () => 'OK', getResponseText: () => answer }),
+      alert: (msg) => { alerts.push(msg); },
+    });
+    env.ctx.__ui = fakeUi('abc');
+    env.run('SpreadsheetApp.getUi = function () { return __ui; }; menuCreateLoadTestData()');
+    assert.match(alerts.pop(), /harus angka/);
+    env.ctx.__ui = fakeUi('1');
+    env.run('menuCreateLoadTestData()');
+    assert.match(alerts.pop(), /PESERTA UJI 01 \(UJI-001\)/);
+    const uji = ok('students', { kelas: 'UJI' }).students;
+    assert.deepEqual(uji.map((s) => s.id), ['UJI-001']);
+    const s = startFor('UJI-001');
+    assert.equal(s.session.jenis, 'UTAMA');
+    ok('submitExam', { sessionId: s.session.id, deviceToken: s.token, answers: TEST_KEY });
+    env.run('deleteLoadTestData_()');
+    assert.equal(sheetRows('HASIL_UJIAN').length, 0);
+    assert.equal(sheetRows('DATA_SISWA').length, 385);
+    assert.ok(!ok('bootstrap').classes.some((c) => c.kelas === 'UJI'));
+  });
+
   test('data uji beban dapat dibuat lalu dihapus tanpa menyentuh data asli', () => {
-    env.run('createLoadTestData_(60)');
-    assert.equal(ok('students', { kelas: 'UJI' }).students.length, 60);
+    env.run('createLoadTestData_()');
+    assert.equal(ok('students', { kelas: 'UJI' }).students.length, 38);
     const s = startFor('UJI-001');
     ok('submitExam', { sessionId: s.session.id, deviceToken: s.token, answers: TEST_KEY });
     env.run('deleteLoadTestData_()');

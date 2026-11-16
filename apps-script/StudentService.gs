@@ -164,5 +164,7 @@ function generateStudentIds_() {
 }
 
 function clearAppCaches_() {
-  CacheService.getScriptCache().removeAll([CACHE_KEYS.STUDENTS, CACHE_KEYS.BOOTSTRAP]);
+  CacheService.getScriptCache().removeAll([
+    CACHE_KEYS.STUDENTS, CACHE_KEYS.BOOTSTRAP, CACHE_KEYS.CONFIG, CACHE_KEYS.SCHEDULE,
+  ]);
 }

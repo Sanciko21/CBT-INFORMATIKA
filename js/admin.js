@@ -846,7 +846,7 @@ function renderKey() {
   const d = A.keyData;
   $('#keyMeta').textContent = `Terakhir diperbarui: ${d.keyUpdatedAt || 'belum pernah'} · Hasil tersimpan: ${d.resultsCount}. Kunci hanya tersimpan di server dan tidak pernah dikirim ke perangkat siswa.`;
   const byNo = new Map(d.questions.map((q) => [q.no, q]));
-  const plain = (s) => String(s || '').replace(/\*\*/g, '');
+  const plain = (s) => String(s || '').replace(/\*+/g, '');
   $('#keyGrid').innerHTML = d.sections.map((sec) => {
     const rows = [];
     for (let n = sec.from; n <= sec.to; n++) {

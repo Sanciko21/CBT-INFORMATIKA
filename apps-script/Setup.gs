@@ -246,9 +246,11 @@ function menuClearCache() {
 /* ------------------------------------------------------------------ */
 
 const LOAD_TEST_CLASS = 'UJI';
+/** Jumlah peserta fiktif = jumlah siswa terbanyak dalam satu kelas. */
+const LOAD_TEST_COUNT = 38;
 
 function createLoadTestData_(count) {
-  const n = Math.max(1, Math.min(200, count || 60));
+  const n = Math.max(1, Math.min(200, count || LOAD_TEST_COUNT));
   const sh = sheet_(SHEETS.SISWA);
   const existing = readRows_(SHEETS.SISWA).filter(function (r) { return normKelas_(r[2]) === LOAD_TEST_CLASS; }).length;
   if (existing) return { created: 0, existing: existing };
@@ -287,13 +289,29 @@ function deleteLoadTestData_() {
 
 function menuCreateLoadTestData() {
   const ui = SpreadsheetApp.getUi();
-  const ok = ui.alert('Buat data uji beban',
-    'Fitur ini menambahkan 60 peserta fiktif pada kelas "UJI" dan membuka jadwalnya.\n\n' +
-    'GUNAKAN HANYA PADA SALINAN SPREADSHEET UNTUK PENGUJIAN, bukan pada database ujian sungguhan.\n\nLanjutkan?',
-    ui.ButtonSet.YES_NO);
-  if (ok !== ui.Button.YES) return;
-  const r = createLoadTestData_(60);
-  ui.alert(r.created ? r.created + ' peserta uji dibuat (UJI-001 s.d. UJI-060).' : 'Data uji sudah ada (' + r.existing + ' peserta).');
+  const res = ui.prompt('Buat data uji (kelas UJI)',
+    'Berapa peserta uji yang dibuat? (1–200, kosongkan = ' + LOAD_TEST_COUNT + ')\n\n' +
+    '• 1 → untuk mencoba ujian sendiri lewat website. Boleh di spreadsheet utama.\n' +
+    '• ' + LOAD_TEST_COUNT + ' → untuk uji beban. HANYA di salinan spreadsheet.\n\n' +
+    'Kelas UJI ikut tampil di daftar kelas siswa sampai dihapus lewat menu "Hapus data uji" — ' +
+    'hapus sebelum ujian sungguhan dimulai.',
+    ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+  const text = str_(res.getResponseText());
+  const n = text ? toInt_(text, 0) : LOAD_TEST_COUNT;
+  if (!/^\d*$/.test(text) || n < 1 || n > 200) {
+    ui.alert('Jumlah peserta harus angka 1 sampai 200.');
+    return;
+  }
+  const r = createLoadTestData_(n);
+  if (!r.created) {
+    ui.alert('Data uji sudah ada (' + r.existing + ' peserta). Jalankan "Hapus data uji" dulu bila ingin membuat ulang.');
+  } else if (r.created === 1) {
+    ui.alert('1 peserta uji dibuat:\nKelas UJI · PESERTA UJI 01 (UJI-001)\nJadwal kelas UJI sudah dibuka.\n\n' +
+      'Setelah selesai mencoba, jalankan menu "Hapus data uji".');
+  } else {
+    ui.alert(r.created + ' peserta uji dibuat (UJI-001 s.d. UJI-' + ('00' + r.created).slice(-3) + ').');
+  }
 }
 
 function menuDeleteLoadTestData() {

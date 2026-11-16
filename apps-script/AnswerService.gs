@@ -42,6 +42,16 @@ function loadConfig_() {
   };
 }
 
+/**
+ * loadConfig_ ber-cache untuk jalur siswa (checkAccess, startExam, submitExam).
+ * Cache dibersihkan saat guru menyimpan pengaturan/kunci di dashboard atau mengedit
+ * sheet KONFIGURASI (onEdit), dan kedaluwarsa sendiri dalam 60 detik.
+ * Dashboard admin tetap membaca langsung dari sheet.
+ */
+function cachedConfig_() {
+  return cachedJson_(CACHE_KEYS.CONFIG, LIMITS.CONFIG_CACHE_SECONDS, loadConfig_);
+}
+
 function normChoice_(v) {
   const s = str_(v).toUpperCase();
   return APP.CHOICES.indexOf(s) >= 0 ? s : '';

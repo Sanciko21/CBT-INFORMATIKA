@@ -298,6 +298,23 @@ function onBeforeUnload(e) {
 /* Render                                                              */
 /* ------------------------------------------------------------------ */
 
+/** Bacaan/tabel bersama untuk beberapa soal; tampil sekali di atas kartu soal pertamanya. */
+function stimulusHtml(s) {
+  const t = s.table;
+  const table = t ? `
+      <div class="q-table-wrap">
+        <table class="q-table">
+          ${t.caption ? `<caption>${richText(t.caption)}</caption>` : ''}
+          <thead><tr>${t.head.map((h) => `<th scope="col">${richText(h)}</th>`).join('')}</tr></thead>
+          <tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${richText(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>` : '';
+  return `
+    <section class="q-stimulus"${t?.caption ? ` aria-label="${esc(t.caption)}"` : ''}>
+      ${s.intro ? `<p class="q-stim-intro">${richText(s.intro)}</p>` : ''}${table}
+    </section>`;
+}
+
 function questionHtml(q) {
   const opts = KEYS_ABCD.map((k) => `
       <label class="opt" data-key="${k}">
@@ -305,7 +322,7 @@ function questionHtml(q) {
         <span class="opt-key">${k}</span>
         <span class="opt-text">${richText(q.options[k])}</span>
       </label>`).join('');
-  return `
+  return `${q.stimulus ? stimulusHtml(q.stimulus) : ''}
     <article class="q-card" id="q-${q.no}" data-no="${q.no}">
       <header class="q-head">
         <span class="q-num">${q.no}</span>
@@ -530,7 +547,9 @@ function jumpTo(no) {
   const sec = sectionOf(no);
   if (sec.page !== S.page) goPage(sec.page, { scroll: false });
   const card = $(`#q-${no}`);
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Bila soal punya tabel/bacaan di atasnya, gulir ke sana agar tabel ikut terlihat.
+  const stim = card.previousElementSibling;
+  (stim?.classList.contains('q-stimulus') ? stim : card).scrollIntoView({ behavior: 'smooth', block: 'start' });
   card.classList.remove('is-highlight');
   void card.offsetWidth;
   card.classList.add('is-highlight');

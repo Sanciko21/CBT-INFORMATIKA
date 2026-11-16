@@ -41,6 +41,11 @@ function loadSchedule_() {
   return list;
 }
 
+/** loadSchedule_ ber-cache untuk jalur siswa (lihat cachedConfig_). */
+function cachedSchedule_() {
+  return cachedJson_(CACHE_KEYS.SCHEDULE, LIMITS.CONFIG_CACHE_SECONDS, loadSchedule_);
+}
+
 function scheduleByKelas_(schedule) {
   const map = {};
   schedule.forEach(function (e) { map[e.kelas] = e; });
@@ -164,6 +169,18 @@ function permitFromRow_(v, row) {
   };
 }
 
+/** true bila dua daftar sesi (hasil sessionsOf_) identik: baris, ID, status, perangkat, batas waktu. */
+function sameSessions_(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i];
+    const y = b[i];
+    if (x.row !== y.row || x.id !== y.id || x.status !== y.status ||
+      x.tokenHash !== y.tokenHash || x.end !== y.end) return false;
+  }
+  return true;
+}
+
 function sessionsOf_(studentId) {
   return findRows_(SHEETS.SESI, 'ID_SISWA', studentId)
     .map(function (x) { return sessionFromRow_(x.values, x.row); })
@@ -214,12 +231,17 @@ function deny_(code, message, extra) {
  * @param {number} now      waktu server (ms)
  * @param {Object} cfg      hasil loadConfig_()
  * @param {Object} schedMap jadwal per kelas
+ * @param {Object=} facts  data siswa yang sudah dibaca {sessions, permits, hasResult}; bagian yang
+ *                         kosong dibaca dari sheet bila diperlukan lalu disimpan ke objek ini,
+ *                         sehingga pemanggil dapat memakainya ulang (lihat apiStartExam_).
  */
-function evaluateAccess_(student, devHash, now, cfg, schedMap) {
+function evaluateAccess_(student, devHash, now, cfg, schedMap, facts) {
   const s = cfg.settings;
   const graceMs = s.masaTenggangMenit * 60000;
+  facts = facts || {};
 
-  const sessions = sessionsOf_(student.id);
+  if (!facts.sessions) facts.sessions = sessionsOf_(student.id);
+  const sessions = facts.sessions;
   const active = sessions.filter(function (x) { return x.status === STATUS.SESI_AKTIF; });
 
   // (2) Sesi yang masih berjalan → lanjutkan.
@@ -243,11 +265,13 @@ function evaluateAccess_(student, devHash, now, cfg, schedMap) {
     return deny_('EXAM_NOT_READY', 'Ujian belum siap: kunci jawaban belum lengkap diisi guru. Hubungi guru pengawas.');
   }
 
-  const permits = permitsOf_(student.id);
+  if (!facts.permits) facts.permits = permitsOf_(student.id);
+  const permits = facts.permits;
   const expired = active.filter(function (x) { return now > x.end + graceMs; });
 
   // (3) Sudah punya hasil sah.
-  if (validResultsOf_(student.id).length) {
+  if (facts.hasResult === undefined) facts.hasResult = validResultsOf_(student.id).length > 0;
+  if (facts.hasResult) {
     const retake = pickPermit_(permits, [STATUS.IZIN_PENGULANGAN], now, 0);
     if (retake) {
       return { allowed: true, mode: 'NEW', jenis: STATUS.JENIS_SUSULAN, permit: retake, cancel: expired };
